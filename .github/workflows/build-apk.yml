@@ -30,9 +30,21 @@ jobs:
         run: |
           unzip -q Matt-y-Robby-proyecto-Android-APK.zip -d extracted
 
-      - name: Fix Java version
+      - name: Configure Java and Kotlin
         run: |
-          sed -i 's/VERSION_1_8/VERSION_17/g' extracted/matt_robby_android/app/build.gradle
+          cat >> extracted/matt_robby_android/app/build.gradle <<'EOF'
+
+          tasks.withType(JavaCompile).configureEach {
+              sourceCompatibility = JavaVersion.VERSION_17
+              targetCompatibility = JavaVersion.VERSION_17
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
 
       - name: Build APK
         run: |
